@@ -2,10 +2,11 @@ import sys, os, re, json, collections, urllib.parse
 from html.parser import HTMLParser
 root, dominio = sys.argv[1], sys.argv[2]
 class P(HTMLParser):
-    def __init__(s): super().__init__(); s.d=collections.defaultdict(list); s.intitle=False; s.title=''; s.inh1=False
+    def __init__(s): super().__init__(); s.d=collections.defaultdict(list); s.intitle=False; s.title=''; s.inh1=False; s.svg=0; s.titled=False
     def handle_starttag(s,t,a):
         a=dict(a)
-        if t=='title': s.intitle=True
+        if t=='svg': s.svg+=1
+        if t=='title' and not s.svg and not s.titled: s.intitle=True
         if t=='h1': s.d['h1'].append(1)
         if t=='html': s.d['lang'].append(a.get('lang'))
         if t=='meta':
@@ -16,7 +17,8 @@ class P(HTMLParser):
         if t=='a' and a.get('href'): s.d['a'].append(a['href'])
         if t=='img': s.d['img'].append(a)
     def handle_endtag(s,t):
-        if t=='title': s.intitle=False
+        if t=='svg' and s.svg: s.svg-=1
+        if t=='title' and s.intitle: s.intitle=False; s.titled=True
     def handle_data(s,x):
         if s.intitle: s.title+=x
 pages={}
